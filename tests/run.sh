@@ -2,6 +2,9 @@
 # Prova lo script contro un finto pvesh (tests/mock): due scenari, uno con problemi e uno sano.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"; script="$here/../vm-pve-check.sh"
+# Il checkout CI puo' perdere il bit eseguibile dei mock (snapshot senza file mode):
+# senza +x pvesh risponde "Permission denied" e lo script esce 3 invece di 2.
+chmod +x "$here/mock/pvesh" "$here/mock/pveversion" 2>/dev/null || true
 etc="$(mktemp -d)"; now=$(date +%s); trap 'rm -rf "$etc" /tmp/pvetest' EXIT
 mkdir -p "$etc/nodes/pve1/qemu-server" "$etc/nodes/pve1/lxc" "$etc/nodes/pve2/qemu-server"
 printf 'name: srv-dc01\nonboot: 1\n\n[pre-aggiornamento]\nonboot: 1\nsnaptime: %s\n\n[ieri]\nparent: pre-aggiornamento\nsnaptime: %s\n' $((now-95*86400)) $((now-86400)) > "$etc/nodes/pve1/qemu-server/100.conf"
