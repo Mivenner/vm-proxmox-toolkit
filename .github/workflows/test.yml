@@ -3,6 +3,7 @@ name: Test
 on:
   push:
     branches: [ main ]
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -20,7 +21,7 @@ jobs:
           if PATH="$PWD/tests/mock:$PATH" bash ./vm-pve-check.sh -q -o /tmp/x; then echo "doveva fermarsi"; exit 1; else echo "ok, si ferma"; fi
       - name: Test con API simulata (Debian come base di Proxmox VE 8 e 9)
         run: |
-          apt-get update -q && apt-get install -y -q perl
+          apt-get update -q && apt-get install -y -q perl python3
           bash tests/run.sh
   lint:
     runs-on: ubuntu-latest
